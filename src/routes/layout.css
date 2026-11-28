@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+@import '@fontsource/libre-caslon-display/400.css';
+@import '@fontsource-variable/jost';
+
+/*
+ * Quiet gallery tokens (see DESIGN.md).
+ * Gold and dusky rose are Holly's brand colours. Ink on gold is ~11:1; rose on ground ~6.4:1.
+ */
+@theme {
+	--color-ground: #f5f2ec;
+	--color-ink: #1a1a18;
+	--color-muted: #6f6254;
+	--color-line: #dcd4c8;
+	--color-gold: #e2c081;
+	--color-rose: #895351;
+	--color-panel: #eee9e1;
+
+	--font-display: 'Libre Caslon Display', 'Times New Roman', Georgia, serif;
+	--font-sans: 'Jost Variable', 'Helvetica Neue', Arial, sans-serif;
+
+	--ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-curtain: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@layer base {
+	html {
+		background: var(--color-ground);
+		color: var(--color-ink);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	body {
+		font-family: var(--font-sans);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-display);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	p {
+		text-wrap: pretty;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-rose);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: var(--color-gold);
+		color: var(--color-ink);
+	}
+}
+
+@layer components {
+	.wrap {
+		margin-inline: auto;
+		width: 100%;
+		max-width: 90rem;
+		padding-inline: clamp(1.25rem, 5vw, 4rem);
+	}
+
+	.eyebrow {
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	.skip-link {
+		position: absolute;
+		left: 1rem;
+		top: -4rem;
+		z-index: 100;
+		background: var(--color-ink);
+		color: var(--color-ground);
+		padding: 0.75rem 1rem;
+		transition: top 0.2s var(--ease-settle);
+	}
+
+	.skip-link:focus {
+		top: 1rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
