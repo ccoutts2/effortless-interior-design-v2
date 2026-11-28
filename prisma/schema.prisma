@@ -1,136 +1,188 @@
+// Effortless Interior Design · Prisma schema
+//
+// Neon Postgres holds BUSINESS data only: enquiries, subscribers, admin auth and rate limits.
+// Editorial content (pages, posts, projects, photos) lives in Sanity.
+// Future models (Member, Subscription, ClientProject...) are documented in docs/ROADMAP.md
+// and added by migration when those features are built.
+
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../src/lib/server/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
-model Product {
-  id          String   @id
-  name        String
-  description String?
-  isScheme    Boolean  @default(true)
-  active      Boolean  @default(false)
-  features    String[]
-  images      String[]
-  metadata    Json?
+// ─── Auth (Better Auth) ───────────────────────────────────────────────────────
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  roomTypeName String?
-  roomType     RoomType? @relation(fields: [roomTypeName], references: [name], onDelete: Cascade)
-
-  orders  OrdersOnProducts[]
-  baskets ProductsInBasket[]
-  prices  ProductPrice[]
-}
-
-model ProductPrice {
-  id         String       @id
-  active     Boolean      @default(false)
-  currency   String
-  type       PaymentType?
-  unitAmount Int       @default(0)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-}
-
-model RoomType {
-  name String @id
-  slug String @unique
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  schemes Product[]
+enum Role {
+  admin
+  member
+  client
 }
 
 model User {
-  id            Int     @id @default(autoincrement())
-  email         String  @unique
-  name          String?
-  password      String?
-  isActive      Boolean @default(false)
-  newsletterSub Boolean @default(false)
-  isAdmin       Boolean @default(false)
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  /// Only Holly and the developer are admins. Public sign-up is disabled.
+  role          Role     @default(member)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  sessions Session[]
+  accounts Account[]
 
-  orders Order[]
-}
-
-model Order {
-  id               Int     @id @default(autoincrement())
-  totalPrice       Int
-  withConsultation Boolean @default(false)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  userId Int
-  user   User? @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  products OrdersOnProducts[]
-}
-
-model OrdersOnProducts {
-  productId String
-  orderId  Int
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
- product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  @@id([productId, orderId])
-}
-
-model Basket {
-  id Int @id @default(autoincrement())
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  sessionId String?  @unique
-  session   Session? @relation(fields: [sessionId], references: [id])
-
-  products ProductsInBasket[]
-}
-
-model ProductsInBasket {
-  productId String
-  basketId Int
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  basket  Basket  @relation(fields: [basketId], references: [id], onDelete: Cascade)
-
-  @@id([productId, basketId])
+  @@map("user")
 }
 
 model Session {
-  id             String   @id
-  secretHash     Bytes
-  lastVerifiedAt DateTime
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime
-
-  basket Basket?
+  @@index([userId])
+  @@map("session")
 }
 
-enum PaymentType {
-  one_time
-  recurring
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ─── Enquiries ────────────────────────────────────────────────────────────────
+
+enum EnquiryType {
+  onsite
+  remote
+  general
+}
+
+enum EnquiryStatus {
+  new
+  contacted
+  won
+  lost
+}
+
+enum EmailStatus {
+  pending
+  sent
+  failed
+  skipped
+}
+
+model Enquiry {
+  id          String        @id @default(uuid(7))
+  type        EnquiryType
+  status      EnquiryStatus @default(new)
+  name        String
+  email       String
+  phone       String?
+  location    String?
+  /// e.g. "£25k - £50k"; stored as the label shown on the form.
+  budget      String?
+  /// e.g. "In the next 3 months"; stored as the label shown on the form.
+  startDate   String?
+  message     String
+  sourcePage  String
+  emailStatus EmailStatus   @default(pending)
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  attachments Attachment[]
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("enquiry")
+}
+
+/// A file uploaded with an enquiry. The bytes live in Netlify Blobs (private), never in Postgres.
+model Attachment {
+  id          String   @id @default(uuid(7))
+  enquiryId   String
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  blobKey     String   @unique
+  filename    String
+  contentType String
+  size        Int
+  createdAt   DateTime @default(now())
+
+  @@index([enquiryId])
+  @@map("attachment")
+}
+
+// ─── Mailing list backup ──────────────────────────────────────────────────────
+
+enum MailchimpStatus {
+  pending
+  synced
+  failed
+  skipped
+}
+
+/// Backup log of signups made on the site. Mailchimp remains the home of the mailing list.
+model Subscriber {
+  id              String          @id @default(uuid(7))
+  email           String          @unique
+  firstName       String?
+  /// e.g. ["newsletter"], ["home-schooled-waitlist"]
+  tags            String[]
+  source          String
+  mailchimpStatus MailchimpStatus @default(pending)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([mailchimpStatus])
+  @@map("subscriber")
+}
+
+// ─── Abuse protection ─────────────────────────────────────────────────────────
+
+/// Sliding-window counter keyed by a salted IP hash plus route. No raw IPs are stored.
+model RateLimit {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limit")
 }

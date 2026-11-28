@@ -16,7 +16,23 @@ export default defineConfig({
 		})
 	],
 	test: {
-		include: ['src/**/*.test.ts'],
-		environment: 'node'
+		projects: [
+			{
+				extends: true,
+				test: { name: 'unit', include: ['src/**/*.test.ts'], environment: 'node' }
+			},
+			{
+				// Integration tests against the Neon DEV branch only (guarded in tests/db/setup.ts).
+				extends: true,
+				test: {
+					name: 'db',
+					include: ['tests/db/**/*.test.ts'],
+					environment: 'node',
+					setupFiles: ['tests/db/setup.ts'],
+					fileParallelism: false,
+					testTimeout: 30_000
+				}
+			}
+		]
 	}
 });
