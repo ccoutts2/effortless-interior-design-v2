@@ -8,17 +8,26 @@
 	},
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "svelte-kit sync && prisma generate && vite build",
 		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
+		"prepare": "svelte-kit sync && prisma generate || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
-		"test": "npm run test:unit && npm run test:e2e",
-		"test:unit": "vitest run",
+		"test": "npm run test:unit && npm run test:db && npm run test:e2e",
+		"test:unit": "vitest run --project unit",
 		"test:e2e": "playwright test",
-		"test:e2e:ui": "playwright test --ui"
+		"test:e2e:ui": "playwright test --ui",
+		"build:netlify": "tsx scripts/netlify-build.ts",
+		"db:guard": "tsx scripts/guard-db.ts",
+		"db:generate": "prisma generate",
+		"db:migrate": "npm run db:guard && prisma migrate dev",
+		"db:migrate:create": "npm run db:guard && prisma migrate dev --create-only",
+		"db:status": "prisma migrate status",
+		"db:seed": "npm run db:guard && prisma db seed",
+		"db:studio": "prisma studio",
+		"test:db": "npm run db:guard && vitest run --project db"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.ts",
@@ -33,6 +42,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
 		"@tailwindcss/vite": "^4.3.0",
 		"@types/node": "^24",
+		"dotenv": "^18.0.10",
 		"eslint": "^10.4.1",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.19.0",
@@ -40,9 +50,11 @@
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"prettier-plugin-tailwindcss": "^0.8.0",
+		"prisma": "^7.10.1",
 		"svelte": "^5.57.1",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "^4.3.0",
+		"tsx": "^4.23.15",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.60.1",
 		"vite": "^8.3.0",
@@ -51,7 +63,17 @@
 	"dependencies": {
 		"@fontsource-variable/jost": "^5.3.0",
 		"@fontsource/libre-caslon-display": "^5.3.0",
+		"@prisma/adapter-neon": "^7.10.1",
+		"@prisma/client": "^7.10.1",
+		"better-auth": "^1.7.28",
 		"gsap": "^3.15.1",
-		"lenis": "^1.3.29"
+		"lenis": "^1.3.29",
+		"valibot": "^1.5.0"
+	},
+	"allowScripts": {
+		"@prisma/engines@7.10.1": true,
+		"esbuild@0.28.2": true,
+		"fsevents@2.3.3": true,
+		"prisma@7.10.1": true
 	}
 }
