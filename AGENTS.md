@@ -27,6 +27,15 @@ Guidance for coding agents (and humans) working on the Effortless Interior Desig
 
 Run `check`, `lint` and both test suites before finishing any phase.
 
+## Admin area and auth
+
+- Better Auth (`#lib/server/auth-config.ts` factory, `#lib/server/auth.ts` instance) with email and password. **Public sign-up is disabled**; only emails in `ADMIN_EMAILS` (Holly and the developer) can be admins, created with `npm run admin:create` (run it yourself; it asks for the password in the terminal).
+- Better Auth's HTTP endpoints (`/api/auth/*`) are deliberately **not mounted**. Sign-in is the form action in `src/routes/(auth)/sign-in`, which checks Turnstile, then the database rate limiter (`#lib/server/rate-limit.ts`), then the password.
+- `src/hooks.server.ts` looks up a session only for `/admin` and `/sign-in` (public pages never hit the database), requires `role === 'admin'` for `/admin/*`, and sends `X-Robots-Tag: noindex` and `Cache-Control: private, no-store` on private paths.
+- `resolve()` needs full route ids including groups, e.g. `resolve('/(admin)/admin/enquiries')`.
+- Browser tests create a throwaway admin, enquiry and subscriber in the dev database (`tests/e2e/global-setup.ts`) and delete them afterwards. They raise `SIGN_IN_MAX_ATTEMPTS` for the test server only.
+- After a failing test is fixed, rerun only the failed tests (`npx playwright test --last-failed`) unless the fix affects others; run the full suite once at the end of each phase.
+
 ## Database safety rules
 
 - Local development, tests and seeds use the **development** database only.
