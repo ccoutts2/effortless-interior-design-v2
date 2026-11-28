@@ -5,15 +5,18 @@ import {
 	watchErrors
 } from './helpers.ts';
 
-test.describe('holding page', () => {
+test.describe('home page', () => {
 	test('renders the brand, one h1 and no errors', async ({ page }) => {
 		const errors = watchErrors(page);
 		await page.goto('/');
 
 		await expect(page).toHaveTitle(/Effortless Interior Design/);
-		await expect(page.getByRole('img', { name: 'Effortless Interior Design' })).toBeVisible();
+		await expect(
+			page.getByRole('link', { name: 'Effortless Interior Design, home' })
+		).toBeVisible();
 		await expect(page.locator('h1')).toHaveCount(1);
-		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /layered/);
+		await expect(page.locator('h1')).toContainText('Thoughtfully layered interiors');
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 		expect(errors).toEqual([]);
 	});
@@ -51,11 +54,17 @@ test.describe('errors', () => {
 	});
 });
 
-test.describe('removed shop', () => {
-	for (const path of ['/off-the-peg-schemes', '/shopping/basket', '/shopping/checkout']) {
-		test(`${path} is gone`, async ({ page }) => {
-			const response = await page.goto(path);
-			expect(response?.status()).toBe(404);
+test.describe('legacy URLs', () => {
+	for (const [from, to] of [
+		['/off-the-peg-schemes', '/'],
+		['/remote-design-1', '/remote-interior-design'],
+		['/on-site-design-1', '/on-site-interior-design'],
+		['/consultations', '/remote-interior-design']
+	]) {
+		test(`${from} redirects to ${to}`, async ({ request }) => {
+			const response = await request.get(from, { maxRedirects: 0 });
+			expect(response.status()).toBe(301);
+			expect(response.headers()['location']).toBe(to);
 		});
 	}
 });

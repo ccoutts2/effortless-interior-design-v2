@@ -5,6 +5,38 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#f5f2ec" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<style>
+			/* Critical intro styles: correct from the very first frame, before any stylesheet loads. */
+			.eid-preloader {
+				display: none;
+				position: fixed;
+				inset: 0;
+				z-index: 50;
+				place-items: center;
+				background: #f5f2ec;
+				color: #1a1a18;
+			}
+			html[data-intro='play'] .eid-preloader {
+				display: grid;
+			}
+			.eid-preloader .eid-draw {
+				clip-path: inset(0 100% 0 0);
+			}
+		</style>
+		<script>
+			// Decide before first paint whether the home page intro plays (no flash of content).
+			(function () {
+				var play = false;
+				try {
+					play =
+						location.pathname === '/' &&
+						sessionStorage.getItem('eid-intro') !== '1' &&
+						!matchMedia('(prefers-reduced-motion: reduce)').matches;
+					if (play) sessionStorage.setItem('eid-intro', '1');
+				} catch (e) {}
+				document.documentElement.dataset.intro = play ? 'play' : 'skip';
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
