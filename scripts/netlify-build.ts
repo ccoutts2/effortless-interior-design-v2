@@ -4,7 +4,7 @@
  * Production deploys apply pending migrations ONLY when RUN_PRODUCTION_MIGRATIONS=yes is set
  * in the Netlify UI for that deploy. Without it, a production build with pending migrations
  * fails loudly instead of changing the production database without consent.
- * Deploy previews and branch deploys never migrate (they share the dev branch).
+ * Deploy previews and branch deploys never migrate (they share the dev project).
  */
 import { execSync } from 'node:child_process';
 

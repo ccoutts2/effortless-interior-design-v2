@@ -8,7 +8,7 @@ const optional = (value: string | undefined) => value || undefined;
  */
 export const variables = defineEnvVars({
 	DATABASE_URL: {
-		description: 'Pooled Neon Postgres connection string (app runtime). Local: the dev branch.'
+		description: 'Pooled Neon Postgres connection string (app runtime). Local: the dev project.'
 	},
 	PROD_DATABASE_HOST: {
 		description: 'Neon production endpoint id; used by the database guard only (optional).',

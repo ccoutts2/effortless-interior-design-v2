@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { defineConfig } from 'prisma/config';
 
 // Migrations need a direct (unpooled) connection; the app uses the pooled one.
-// Local .env ALWAYS points at the Neon `dev` branch. See scripts/guard-db.ts.
+// Local .env ALWAYS points at the Neon dev project. See scripts/guard-db.ts.
 export default defineConfig({
 	schema: 'prisma/schema.prisma',
 	migrations: {

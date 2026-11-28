@@ -1,6 +1,8 @@
--- Redesign: drop the off-the-peg shop tables (test data only, approved by owner 2026-11-28)
--- and create business-data tables (auth, enquiries, subscribers, rate limits).
--- PRODUCTION: applied only with RUN_PRODUCTION_MIGRATIONS=yes after explicit confirmation.
+-- Initial schema for the redesigned site: business data only (auth, enquiries, subscribers,
+-- rate limits). Editorial content lives in Sanity. Replaces the old shop migration history.
+
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
 
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('admin', 'member', 'client');
@@ -16,60 +18,6 @@ CREATE TYPE "EmailStatus" AS ENUM ('pending', 'sent', 'failed', 'skipped');
 
 -- CreateEnum
 CREATE TYPE "MailchimpStatus" AS ENUM ('pending', 'synced', 'failed', 'skipped');
-
--- DropForeignKey
-ALTER TABLE "Basket" DROP CONSTRAINT "Basket_sessionId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Order" DROP CONSTRAINT "Order_userId_fkey";
-
--- DropForeignKey
-ALTER TABLE "OrdersOnProducts" DROP CONSTRAINT "OrdersOnProducts_orderId_fkey";
-
--- DropForeignKey
-ALTER TABLE "OrdersOnProducts" DROP CONSTRAINT "OrdersOnProducts_productId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Product" DROP CONSTRAINT "Product_roomTypeName_fkey";
-
--- DropForeignKey
-ALTER TABLE "ProductPrice" DROP CONSTRAINT "ProductPrice_productId_fkey";
-
--- DropForeignKey
-ALTER TABLE "ProductsInBasket" DROP CONSTRAINT "ProductsInBasket_basketId_fkey";
-
--- DropForeignKey
-ALTER TABLE "ProductsInBasket" DROP CONSTRAINT "ProductsInBasket_productId_fkey";
-
--- DropTable
-DROP TABLE "Basket";
-
--- DropTable
-DROP TABLE "Order";
-
--- DropTable
-DROP TABLE "OrdersOnProducts";
-
--- DropTable
-DROP TABLE "Product";
-
--- DropTable
-DROP TABLE "ProductPrice";
-
--- DropTable
-DROP TABLE "ProductsInBasket";
-
--- DropTable
-DROP TABLE "RoomType";
-
--- DropTable
-DROP TABLE "Session";
-
--- DropTable
-DROP TABLE "User";
-
--- DropEnum
-DROP TYPE "PaymentType";
 
 -- CreateTable
 CREATE TABLE "user" (

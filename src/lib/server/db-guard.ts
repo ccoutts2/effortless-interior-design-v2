@@ -1,7 +1,7 @@
 /**
  * Production database safety.
  *
- * Local development, tests and seeds must only ever touch the Neon `dev` branch.
+ * Local development, tests and seeds must only ever touch the Neon dev project.
  * Destructive commands are refused when a connection string points at the
  * production endpoint, unless ALLOW_PROD_WRITE=yes is set deliberately.
  */
@@ -18,7 +18,7 @@ export function hostOf(connectionString: string | undefined): string | null {
 
 /**
  * True when the connection string targets the production endpoint.
- * `prodEndpoint` is the Neon endpoint id, e.g. "ep-raspy-salad-avn28r17"; it matches both
+ * `prodEndpoint` is the Neon endpoint id, e.g. "ep-plain-scene-bda08m2j"; it matches both
  * the pooled ("ep-…-pooler.…") and direct hostnames.
  */
 export function isProductionUrl(
@@ -52,7 +52,7 @@ export function checkDestructiveAllowed(env: Record<string, string | undefined>)
 		return {
 			ok: false,
 			reason:
-				'DATABASE_URL points at PRODUCTION. Refusing. Local work must use the Neon dev branch. ' +
+				'DATABASE_URL points at PRODUCTION. Refusing. Local work must use the Neon dev project. ' +
 				'Production changes need explicit consent and ALLOW_PROD_WRITE=yes.'
 		};
 	}

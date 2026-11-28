@@ -33,7 +33,7 @@ Run `check`, `lint` and both test suites before finishing any phase.
 - **Never delete or reset production data without explicit consent from the project owner.** No `prisma migrate reset`, destructive seeds or table drops against production.
 - Production only ever receives `prisma migrate deploy`, run by `scripts/netlify-build.ts` and only when `RUN_PRODUCTION_MIGRATIONS=yes` is set for that deploy after the owner approves.
 - `scripts/guard-db.ts` (run by every destructive npm script and by `test:db`) refuses to run when `DATABASE_URL` or `DATABASE_URL_UNPOOLED` points at `PROD_DATABASE_HOST`.
-- Database layout: Neon project `effortless-interior-design`; branch `main` = production, branch `dev` = development.
+- Database layout: two Neon projects in the developer's own (Neon-managed) organisation, region aws-us-east-2 (next to Netlify's free-plan functions): `effortless-interior-design-prod` and `effortless-interior-design-dev`. Separate projects keep real customer data out of development. Both can be transferred to Holly's Neon organisation at handover.
 - Non-interactive environments can't run `prisma migrate dev`: generate SQL with `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`, review it, then `prisma migrate deploy` on dev.
 
 ## Git workflow

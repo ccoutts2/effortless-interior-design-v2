@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { checkDestructiveAllowed, isProductionUrl } from './db-guard.ts';
 
-const PROD = 'ep-raspy-salad-avn28r17';
-const prodPooled = `postgresql://u:p@${PROD}-pooler.c-11.us-east-1.aws.neon.tech/neondb?sslmode=require`;
-const prodDirect = `postgresql://u:p@${PROD}.c-11.us-east-1.aws.neon.tech/neondb?sslmode=require`;
+const PROD = 'ep-plain-scene-bda08m2j';
+const prodPooled = `postgresql://u:p@${PROD}-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require`;
+const prodDirect = `postgresql://u:p@${PROD}.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require`;
 const devPooled =
-	'postgresql://u:p@ep-empty-shape-av3tcvlq-pooler.c-11.us-east-1.aws.neon.tech/neondb';
+	'postgresql://u:p@ep-patient-flower-bdmr5bbo-pooler.c-8.us-east-2.aws.neon.tech/neondb';
 
 describe('isProductionUrl', () => {
 	it('matches pooled and direct production hosts', () => {
@@ -13,7 +13,7 @@ describe('isProductionUrl', () => {
 		expect(isProductionUrl(prodDirect, PROD)).toBe(true);
 	});
 
-	it('does not match the dev branch or a lookalike', () => {
+	it('does not match the dev project or a lookalike', () => {
 		expect(isProductionUrl(devPooled, PROD)).toBe(false);
 		expect(isProductionUrl(`postgresql://u:p@${PROD}x.neon.tech/db`, PROD)).toBe(false);
 	});
@@ -25,7 +25,7 @@ describe('isProductionUrl', () => {
 });
 
 describe('checkDestructiveAllowed', () => {
-	it('allows the dev branch', () => {
+	it('allows the dev project', () => {
 		expect(checkDestructiveAllowed({ PROD_DATABASE_HOST: PROD, DATABASE_URL: devPooled }).ok).toBe(
 			true
 		);

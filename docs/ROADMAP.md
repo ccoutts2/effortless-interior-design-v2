@@ -11,5 +11,5 @@ The database holds business data only (editorial content lives in Sanity). These
 | `ProjectDocument`                                    | Floor plans, photos, presentations for a client project (Netlify Blobs)   | Project Dashboard               |
 | `Message`                                            | Comments and feedback between Holly and a client                          | Project Dashboard               |
 
-Rules for adding them: create the migration on the Neon `dev` branch, test with `npm run test:db`,
+Rules for adding them: create the migration on the Neon dev project, test with `npm run test:db`,
 and apply to production only with explicit consent (`RUN_PRODUCTION_MIGRATIONS=yes`).

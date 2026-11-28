@@ -1,7 +1,7 @@
 import { PrismaNeon } from '@prisma/adapter-neon';
 import { PrismaClient } from '../../src/lib/server/generated/prisma/client.ts';
 
-/** Test-only client for the Neon dev branch (the guard in setup.ts runs first). */
+/** Test-only client for the Neon dev project (the guard in setup.ts runs first). */
 export const testDb = new PrismaClient({
 	adapter: new PrismaNeon({ connectionString: process.env.DATABASE_URL ?? '' })
 });
