@@ -1,15 +1,8 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
-import type { User } from './generated/client';
-import type { Session } from '$lib/server/session';
-
 declare global {
 	namespace App {
 		// interface Error {}
-		interface Locals {
-			user: User | null;
-			session: Session | null;
-		}
+		// interface Locals {}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

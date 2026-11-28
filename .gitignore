@@ -22,4 +22,12 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-/generated/prisma
+
+
+# Playwright
+/test-results
+/playwright-report
+/playwright/.cache
+
+# Prisma generated client
+/src/lib/server/generated
