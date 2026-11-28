@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
 import { isAdminPath, isPrivatePath } from '#lib/server/admin.ts';
+import { redirectFor } from '#lib/server/redirects.ts';
 
 /**
  * Only admin pages and the sign-in page look up a session. Public pages never touch the
@@ -36,6 +37,21 @@ const guard: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+/** 301s from the old site's URLs (cached on the CDN like any public response). */
+const legacyRedirects: Handle = async ({ event, resolve }) => {
+	const target = redirectFor(event.url.pathname);
+	if (target) {
+		return new Response(null, {
+			status: 301,
+			headers: {
+				location: target + event.url.search,
+				'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=31536000'
+			}
+		});
+	}
+	return resolve(event);
+};
+
 /** Private pages are never indexed or cached by the CDN. */
 const privateHeaders: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
@@ -46,4 +62,4 @@ const privateHeaders: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-export const handle = sequence(privateHeaders, authHandle, guard);
+export const handle = sequence(legacyRedirects, privateHeaders, authHandle, guard);

@@ -23,7 +23,7 @@
 		</p>
 		<a
 			class="border-b border-ink pb-1 text-sm tracking-[0.2em] uppercase transition-colors hover:border-rose hover:text-rose"
-			href={resolve('/')}
+			href={resolve('/(site)')}
 		>
 			Back to the home page
 		</a>
