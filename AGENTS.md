@@ -58,3 +58,7 @@ Run `check`, `lint` and both test suites before finishing any phase.
 ## Interface quality
 
 Follow `.claude/skills/make-interfaces-feel-better` and the awwwards quality bar: visible focus, AA contrast, reduced-motion support, no horizontal overflow, 24px+ tap targets.
+
+## Styling rules
+
+- Every button and clickable control shows `cursor: pointer` (set globally in `layout.css` because Tailwind 4 removed it). Keep it for any new interactive element.

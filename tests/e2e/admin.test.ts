@@ -146,3 +146,8 @@ test.describe('admin area', () => {
 		await expect(page).toHaveURL(/\/sign-in/);
 	});
 });
+
+test('buttons show a pointer cursor', async ({ page }) => {
+	await page.goto('/sign-in');
+	await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCSS('cursor', 'pointer');
+});

@@ -12,6 +12,9 @@ export default async function globalTeardown() {
 	await db.user.deleteMany({ where: { email: { startsWith: E2E_PREFIX } } });
 	await db.enquiry.deleteMany({ where: { email: { startsWith: E2E_PREFIX } } });
 	await db.subscriber.deleteMany({ where: { email: { startsWith: E2E_PREFIX } } });
+	// Tests sign in many times from localhost; clear the counters so a real sign-in on
+	// localhost isn't locked out afterwards (dev database only).
+	await db.rateLimit.deleteMany({ where: { key: { startsWith: 'sign-in:' } } });
 	await db.$disconnect();
 	try {
 		JSON.parse(readFileSync(E2E_FILE, 'utf8'));
