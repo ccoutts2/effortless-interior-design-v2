@@ -50,6 +50,22 @@
 		text-wrap: pretty;
 	}
 
+	/* Tailwind 4 removed the pointer cursor from buttons; every clickable control gets it back. */
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	input[type='submit']:not(:disabled),
+	input[type='checkbox']:not(:disabled),
+	input[type='radio']:not(:disabled),
+	select:not(:disabled),
+	summary,
+	label[for] {
+		cursor: pointer;
+	}
+
+	button:disabled {
+		cursor: not-allowed;
+	}
+
 	:focus-visible {
 		outline: 2px solid var(--color-rose);
 		outline-offset: 3px;

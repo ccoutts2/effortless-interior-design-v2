@@ -54,6 +54,23 @@ export const variables = defineEnvVars({
 		description: 'Cloudflare Turnstile site key (test key locally).',
 		public: true
 	},
+	SANITY_PROJECT_ID: { description: 'Sanity project id (server only; never sent to browsers).' },
+	SANITY_DATASET: {
+		description: 'Sanity dataset: "development" locally, "production" on Netlify.',
+		schema: (value) => {
+			if (value !== 'development' && value !== 'production')
+				throw new Error('SANITY_DATASET must be "development" or "production"');
+			return value;
+		}
+	},
+	SANITY_API_VERSION: { description: 'Sanity API version date, e.g. 2026-11-01.' },
+	SANITY_API_READ_TOKEN: {
+		description: 'Viewer token for drafts/preview (optional; published content needs none).',
+		schema: optional
+	},
+	SANITY_REVALIDATE_SECRET: {
+		description: 'Shared secret that signs Sanity publish webhooks to /api/revalidate.'
+	},
 	PUBLIC_SANITY_STUDIO_URL: {
 		description: 'Link to Sanity Studio from the admin area (optional until Phase 3).',
 		public: true,

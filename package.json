@@ -10,12 +10,12 @@
 		"dev": "vite dev",
 		"build": "svelte-kit sync && prisma generate && vite build",
 		"preview": "vite preview",
-		"prepare": "svelte-kit sync && prisma generate || echo ''",
+		"prepare": "git config core.hooksPath .githooks 2>/dev/null; svelte-kit sync && prisma generate || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "prettier --check . && eslint .",
+		"lint": "node scripts/check-env-files.mjs && prettier --check . && eslint .",
 		"format": "prettier --write .",
-		"test": "npm run test:unit && npm run test:db && npm run test:e2e",
+		"test": "npm run test:unit && npm run test:db && npm run test:content && npm run test:e2e",
 		"test:unit": "vitest run --project unit",
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
@@ -28,7 +28,9 @@
 		"db:seed": "npm run db:guard && prisma db seed",
 		"db:studio": "prisma studio",
 		"test:db": "npm run db:guard && vitest run --project db",
-		"admin:create": "tsx scripts/create-admin.ts"
+		"admin:create": "tsx scripts/create-admin.ts",
+		"test:content": "vitest run --project content",
+		"content:migrate": "tsx scripts/migrate/run.ts"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.ts",
@@ -48,6 +50,7 @@
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.19.0",
 		"globals": "^17.6.0",
+		"node-html-parser": "^9.0.7",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"prettier-plugin-tailwindcss": "^0.8.0",
@@ -64,9 +67,15 @@
 	"dependencies": {
 		"@fontsource-variable/jost": "^5.3.0",
 		"@fontsource/libre-caslon-display": "^5.3.0",
+		"@netlify/functions": "^6.1.2",
+		"@portabletext/svelte": "^4.0.1",
 		"@prisma/adapter-neon": "^7.10.1",
 		"@prisma/client": "^7.10.1",
+		"@sanity/client": "^8.17.0",
+		"@sanity/image-url": "^2.2.0",
+		"@sanity/webhook": "^4.0.4",
 		"better-auth": "^1.7.28",
+		"groq": "^4.22.1",
 		"gsap": "^3.15.1",
 		"lenis": "^1.3.29",
 		"valibot": "^1.5.0"
@@ -76,5 +85,8 @@
 		"esbuild@0.28.2": true,
 		"fsevents@2.3.3": true,
 		"prisma@7.10.1": true
+	},
+	"overrides": {
+		"effect": "^3.22.0"
 	}
 }
