@@ -31,3 +31,4 @@ vite.config.ts.timestamp-*
 
 # Prisma generated client
 /src/lib/server/generated
+/playwright/.auth

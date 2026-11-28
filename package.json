@@ -27,7 +27,8 @@
 		"db:status": "prisma migrate status",
 		"db:seed": "npm run db:guard && prisma db seed",
 		"db:studio": "prisma studio",
-		"test:db": "npm run db:guard && vitest run --project db"
+		"test:db": "npm run db:guard && vitest run --project db",
+		"admin:create": "tsx scripts/create-admin.ts"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.ts",

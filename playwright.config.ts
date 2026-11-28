@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -6,6 +7,8 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
 	testDir: 'tests/e2e',
+	globalSetup: './tests/e2e/global-setup.ts',
+	globalTeardown: './tests/e2e/global-teardown.ts',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
@@ -19,7 +22,13 @@ export default defineConfig({
 		command: 'npm run build && npm run preview -- --port 4173 --strictPort',
 		port: 4173,
 		reuseExistingServer: !process.env.CI,
-		timeout: 180_000
+		timeout: 180_000,
+		env: {
+			BETTER_AUTH_URL: 'http://localhost:4173',
+			// Every browser shares one local IP, so the per-IP sign-in limit is raised for tests only.
+			// The limiter itself is covered by tests/db/auth.test.ts.
+			SIGN_IN_MAX_ATTEMPTS: '1000'
+		}
 	},
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },
