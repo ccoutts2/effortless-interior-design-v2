@@ -19,7 +19,21 @@ export default defineConfig({
 		projects: [
 			{
 				extends: true,
-				test: { name: 'unit', include: ['src/**/*.test.ts'], environment: 'node' }
+				test: {
+					name: 'unit',
+					include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+					environment: 'node'
+				}
+			},
+			{
+				// Content checks against the Sanity development dataset (read-only).
+				extends: true,
+				test: {
+					name: 'content',
+					include: ['tests/content/**/*.test.ts'],
+					environment: 'node',
+					testTimeout: 30_000
+				}
 			},
 			{
 				// Integration tests against the Neon DEV branch only (guarded in tests/db/setup.ts).

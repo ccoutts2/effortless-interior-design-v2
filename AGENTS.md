@@ -36,6 +36,14 @@ Run `check`, `lint` and both test suites before finishing any phase.
 - Browser tests create a throwaway admin, enquiry and subscriber in the dev database (`tests/e2e/global-setup.ts`) and delete them afterwards. They raise `SIGN_IN_MAX_ATTEMPTS` for the test server only.
 - After a failing test is fixed, rerun only the failed tests (`npx playwright test --last-failed`) unless the fix affects others; run the full suite once at the end of each phase.
 
+## Content (Sanity)
+
+- Project `0lcys4od`; datasets `production` (Netlify) and `development` (local and tests). Studio: `studio/` (separate React app), deployed to https://effortless.sanity.studio with `cd studio && npx sanity deploy`.
+- The site reads published content server-side only (`#lib/server/sanity/client.ts`); image URLs and srcsets are built on the server (`#lib/server/sanity/image.ts`) so the project id never reaches browsers.
+- Public pages send `cacheHeaders(tags)` (`#lib/server/cache.ts`). Sanity's publish webhook hits `/api/revalidate`, which checks the signature and purges only the affected tags. Content changes never trigger a deploy.
+- Launch content: `npm run content:migrate -- --dataset development --replace` (dev) or `--dataset production` (create-only; never overwrites Studio edits). Photos come from `MIGRATE_IMAGE_DIR` and are never committed.
+- `npm run test:content` checks Holly's requested changes are in the development dataset. See `docs/CONTENT-NOTES.md` for items awaiting her sign-off.
+
 ## Database safety rules
 
 - Local development, tests and seeds use the **development** database only.
