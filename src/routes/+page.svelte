@@ -19,7 +19,7 @@
 		</h1>
 		<p class="text-muted">Our new website is on its way.</p>
 		<a
-			class="border-b border-ink pb-1 text-sm tracking-[0.2em] uppercase transition-colors hover:border-rose hover:text-rose"
+			class="max-w-full border-b border-ink pb-1 text-xs tracking-[0.12em] [overflow-wrap:anywhere] uppercase transition-colors hover:border-rose hover:text-rose sm:text-sm sm:tracking-[0.2em]"
 			href="mailto:info@effortlessinteriordesign.com"
 		>
 			info@effortlessinteriordesign.com

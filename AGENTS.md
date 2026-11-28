@@ -13,13 +13,13 @@ Guidance for coding agents (and humans) working on the Effortless Interior Desig
 
 ## Commands
 
-| Command                           | What it does                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------ |
-| `npm run dev`                     | Dev server on http://localhost:5173                                                  |
-| `npm run check`                   | svelte-check type checking                                                           |
-| `npm run lint` / `npm run format` | Prettier + ESLint                                                                    |
-| `npm run test:unit`               | Vitest (`src/**/*.test.ts`)                                                          |
-| `npm run test:e2e`                | Playwright against a production build: Chromium, Firefox, WebKit, Pixel 7, iPhone 15 |
+| Command                           | What it does                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                     | Dev server on http://localhost:5173                                                                    |
+| `npm run check`                   | svelte-check type checking                                                                             |
+| `npm run lint` / `npm run format` | Prettier + ESLint                                                                                      |
+| `npm run test:unit`               | Vitest (`src/**/*.test.ts`)                                                                            |
+| `npm run test:e2e`                | Playwright against a production build: Chromium, Firefox, WebKit, Pixel 7, iPhone 15 and a 360px phone |
 
 Run `check`, `lint` and both test suites before finishing any phase.
 
